@@ -210,10 +210,12 @@ class MomcozyPumpCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except Exception as err:  # noqa: BLE001
             raise UpdateFailed(f"Unexpected error: {err}") from err
 
-    @callback
-    def async_shutdown(self) -> None:
+    async def async_shutdown(self) -> None:
         """Close the connection on unload."""
-        if self._client is not None:
-            self.hass.async_create_task(self._client.disconnect())
-            self._client = None
-        super().async_shutdown()
+        client = self._client
+        self._client = None
+        try:
+            if client is not None:
+                await client.disconnect()
+        finally:
+            await super().async_shutdown()

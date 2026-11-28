@@ -77,3 +77,31 @@ def test_connection_call_matches_bleak_retry_connector_api():
         "ble_device",
         "self.address",
     ]
+
+
+def test_entry_lifecycle_uses_current_home_assistant_apis():
+    integration = (COMPONENT / "__init__.py").read_text()
+    assert "async_forward_entry_setups(entry, PLATFORMS)" in integration
+    assert "async_forward_platforms" not in integration
+    assert "await coordinator.async_shutdown()" in integration
+
+
+def test_coordinator_shutdown_is_awaitable():
+    tree = ast.parse((COMPONENT / "coordinator.py").read_text())
+    shutdown = next(
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.AsyncFunctionDef) and node.name == "async_shutdown"
+    )
+    assert any(
+        isinstance(node, ast.Await)
+        and isinstance(node.value, ast.Call)
+        and isinstance(node.value.func, ast.Attribute)
+        and node.value.func.attr == "async_shutdown"
+        for node in ast.walk(shutdown)
+    )
+
+
+def test_sensor_avoids_removed_version_device_class():
+    sensor = (COMPONENT / "sensor.py").read_text()
+    assert "SensorDeviceClass.VERSION" not in sensor

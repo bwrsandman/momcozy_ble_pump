@@ -22,9 +22,10 @@ _LOGGER = logging.getLogger(__name__)
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up the pump from a config entry."""
     coordinator = MomcozyPumpCoordinator(hass, entry.data["address"], entry.title)
-    await hass.config_entries.async_forward_platforms(entry, PLATFORMS)
-    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
+    # Fetch before platforms subscribe so they receive initialized data.
     await coordinator.async_config_entry_first_refresh()
+    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
@@ -33,5 +34,5 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
         coordinator: MomcozyPumpCoordinator = hass.data[DOMAIN].pop(entry.entry_id)
-        coordinator.async_shutdown()
+        await coordinator.async_shutdown()
     return unload_ok

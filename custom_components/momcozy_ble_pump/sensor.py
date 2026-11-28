@@ -92,7 +92,6 @@ class MomcozyInfoSensor(CoordinatorEntity[MomcozyPumpCoordinator], SensorEntity)
 
     _attr_has_entity_name = True
     _attr_name = "Firmware"
-    _attr_device_class = SensorDeviceClass.VERSION
 
     def __init__(self, coordinator: MomcozyPumpCoordinator) -> None:
         super().__init__(coordinator)
