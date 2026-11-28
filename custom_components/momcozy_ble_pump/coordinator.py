@@ -11,7 +11,7 @@ import logging
 from datetime import timedelta
 from typing import Any
 
-from bleak_retry_connector import BleakClientWithDeviceCache, establish_connection
+from bleak_retry_connector import BleakClientWithServiceCache, establish_connection
 from homeassistant.components import bluetooth
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -59,7 +59,7 @@ class MomcozyPumpCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         self.address = address
         self.entry_title = entry_title
-        self._client: BleakClientWithDeviceCache | None = None
+        self._client: BleakClientWithServiceCache | None = None
         self._key = 0
         self.device_info: DeviceInfo | None = None
 
@@ -106,7 +106,7 @@ class MomcozyPumpCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         elif cmd == CMD_ENCRYPT_INFO:
             _LOGGER.debug("%s: encryption ack: %s", self.address, payload.hex())
 
-    async def _ensure_connected(self) -> BleakClientWithDeviceCache:
+    async def _ensure_connected(self) -> BleakClientWithServiceCache:
         """Connect if needed and perform the F0/FD handshake."""
         if self._client is not None and self._client.is_connected:
             return self._client
@@ -114,8 +114,7 @@ class MomcozyPumpCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if ble_device is None:
             raise UpdateFailed(f"No Bluetooth device found for {self.address}")
         client = await establish_connection(
-            BleakClientWithDeviceCache,
-            self.hass,
+            BleakClientWithServiceCache,
             ble_device,
             self.address,
             disconnected_callback=self._on_disconnect,

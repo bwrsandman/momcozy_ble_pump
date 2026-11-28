@@ -1,4 +1,5 @@
 """Shape checks for the component metadata."""
+import ast
 import json
 from pathlib import Path
 
@@ -54,3 +55,25 @@ def test_translations_cover_config_flow():
 def test_const_matches_manifest():
     const = (COMPONENT / "const.py").read_text()
     assert "af00-0000-1000-8000-00805f9b34fb" in const
+
+
+def test_coordinator_uses_supported_bleak_retry_connector_client():
+    coordinator = (COMPONENT / "coordinator.py").read_text()
+    assert "BleakClientWithServiceCache" in coordinator
+    assert "BleakClientWithDeviceCache" not in coordinator
+
+
+def test_connection_call_matches_bleak_retry_connector_api():
+    tree = ast.parse((COMPONENT / "coordinator.py").read_text())
+    call = next(
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "establish_connection"
+    )
+    assert [ast.unparse(argument) for argument in call.args] == [
+        "BleakClientWithServiceCache",
+        "ble_device",
+        "self.address",
+    ]
