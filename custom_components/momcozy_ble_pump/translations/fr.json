@@ -1,0 +1,17 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Tire-lait Momcozy (BLE)",
+        "description": "Choisissez votre tire-lait. Il doit être allumé et visible ({discovered} détecté(s)).",
+        "data": {
+          "address": "Tire-lait"
+        }
+      }
+    },
+    "abort": {
+      "not_supported": "Cet appareil n'est pas un tire-lait pris en charge.",
+      "already_configured": "Ce tire-lait est déjà configuré."
+    }
+  }
+}

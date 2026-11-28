@@ -1,0 +1,17 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Momcozy BLE Pump",
+        "description": "Pick your pump. It must be powered on and advertising ({discovered} discovered).",
+        "data": {
+          "address": "Pump"
+        }
+      }
+    },
+    "abort": {
+      "not_supported": "This device is not a supported pump.",
+      "already_configured": "This pump is already configured."
+    }
+  }
+}
